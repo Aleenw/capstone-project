@@ -1,5 +1,5 @@
 import os, sys, argparse, tempfile
-import pymupdf as fitz  # PyMuPDF (الاسم الجديد للمكتبة)
+import pymupdf as fitz  
 import cv2
 import numpy as np
 
@@ -57,21 +57,13 @@ def line_angle(gray):
     return float(np.median(angs)) if angs else 0.0
 
 
-def stretch_contrast(gray, low=0.5, high=99.5):
-    """يوسّع التباين: الخطوط تصير أغمق والخلفية أبيض، من غير ما يمسح الرموز الصغيرة"""
-    lo, hi = np.percentile(gray, low), np.percentile(gray, high)
-    out = (gray.astype(np.float32) - lo) * 255.0 / max(hi - lo, 1.0)
-    return np.clip(out, 0, 255).astype(np.uint8)
-
-
 def preprocess(in_path, out_path):
     img = cv2.imread(in_path)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    # ملاحظة: ما نستخدم medianBlur لأنه يمسح الخطوط الرفيعة والنص الصغير
-    gray = cv2.fastNlMeansDenoising(gray, None, h=6,                   # ضوضاء خفيفة فقط
+    gray = cv2.medianBlur(gray, 5)                                      # ضوضاء الملح والفلفل
+    gray = cv2.fastNlMeansDenoising(gray, None, h=12,
                                     templateWindowSize=7, searchWindowSize=21)
     gray = normalize_background(gray)                                   # توحيد الخلفية
-    gray = stretch_contrast(gray)                                       # الرموز والخطوط تصير واضحة
     ang = line_angle(gray)                                              # قياس الميلان
     h, w = gray.shape
     M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1.0)
