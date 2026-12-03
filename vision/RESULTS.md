@@ -6,15 +6,28 @@ Both runs used **identical settings**: `imgsz=640`, `batch=16`, `epochs=50`,
 `patience=10`, `seed=42`, Ultralytics 8.4.225, Tesla T4, and the same class
 mapping pipeline. The only variable is the model architecture.
 
-| Metric | YOLO11m | **YOLO26m** | Δ |
-|---|---|---|---|
-| **mAP@0.5** | 0.505 | **0.523** | +0.018 |
-| mAP@0.5:0.95 | 0.276 | **0.291** | +0.015 |
-| Precision | 0.704 | **0.718** | +0.014 |
-| Recall | 0.420 | **0.439** | +0.019 |
-| Best epoch | 19 | 28 | |
+Each row is the epoch Ultralytics selected as `best.pt`, chosen by fitness
+(`0.1 x mAP50 + 0.9 x mAP50-95`), not by mAP50 alone.
 
-YOLO26m is ahead on all four metrics, but by a small margin.
+| Metric | YOLO11m (epoch 40) | YOLO26m (epoch 28) | Delta |
+|---|---|---|---|
+| mAP@0.5 | 0.494 | **0.523** | +0.029 |
+| mAP@0.5:0.95 | 0.289 | **0.291** | +0.002 |
+| Precision | **0.815** | 0.718 | -0.097 |
+| Recall | 0.396 | **0.439** | +0.043 |
+
+**Neither model wins outright.**
+
+- YOLO26m finds more symbols: higher recall (+0.043) and higher mAP@0.5 (+0.029).
+- YOLO11m is more exact when it fires: markedly higher precision (0.815 vs 0.718).
+- On mAP@0.5:0.95, the stricter metric, they are **effectively tied** (0.289 vs 0.291).
+
+Which to prefer depends on the stage that consumes the output. For graph
+construction a missed symbol breaks the network, while a false positive can
+be filtered by rules downstream — that argues for recall, and so for YOLO26m.
+The difference is small enough that it should not be treated as settled.
+
+YOLO11m ran the full 50 epochs; YOLO26m stopped at 38 via early stopping.
 
 - YOLO11m: `vision/results_yolo11/`, notebook `vision/notebooks/pid_yolo11m_kaggle.ipynb`
 - YOLO26m: `vision/results_yolo26/`, script `vision/notebooks/pid_yolo26m_kaggle.py`
@@ -111,13 +124,14 @@ the highest-priority gap for the HydroPID generator.
 
 882 instances across 92 classes is too thin. Single-instance classes produce
 random scores (`Rotameter` 1.000 on one instance, `Slide Valve` 0 on one
-instance). A 0.018 gap on a set this small carries real noise.
+instance). A gap this small on a set this thin carries real noise.
 
 The research plan requires ≥3 seeds and a paired Wilcoxon test before
 claiming superiority.
 
 **Defensible:** *"In a single run under identical settings, YOLO26m scored
-0.523 mAP@0.5 against YOLO11m's 0.505."*
+0.523 mAP@0.5 against YOLO11m's 0.494, while YOLO11m held higher precision
+(0.815 vs 0.718) and the two were tied on mAP@0.5:0.95."*
 **Not yet supported:** *"YOLO26 is better than YOLO11 for P&ID symbols."*
 
 ## Priorities
