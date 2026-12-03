@@ -7,3 +7,50 @@ Early stopping played an important role in controlling overfitting. The model ac
 Additional experiments involving dropout, L2 regularization, Batch Normalization, learning-rate scheduling and fine-tuning were conducted. None achieved a higher validation macro-F1 than Random Search Trial 7. Therefore, these additional techniques were not retained in the final architecture.
 
 The final model demonstrated strong generalization on the held-out test drawings, with a test accuracy of 98.869% and a macro-F1 score of 99.109%. Nevertheless, further evaluation on independent industrial drawings is recommended to establish its robustness beyond the PID2Graph dataset.
+
+
+Your winning VGG16 model is **Random Search Trial 7 (`random_07`)**.
+
+## Winning hyperparameters
+
+| Hyperparameter | Best configuration |
+|---|---|
+| Architecture | VGG16 |
+| Pretrained weights | ImageNet |
+| Optimizer | Adam |
+| Learning rate | 0.0001 |
+| Hidden layers | 3 |
+| Neurons per layer | 256 |
+| Activation | ReLU |
+| Batch size | 32 |
+| Dropout | 0 |
+| L2 regularization | 0 |
+| Batch normalization | No |
+| Fine-tuning | No — frozen VGG16 |
+| Best epoch | 19 |
+| Early stopping epoch | 23 |
+
+## Final performance
+
+| Metric | Training | Validation | Testing |
+|---|---:|---:|---:|
+| Accuracy | 99.92% | 98.79% | **98.87%** |
+| Macro-F1 | 99.92% | 99.02% | **99.11%** |
+| Loss | — | 0.0620 | 0.0569 |
+
+## Testing results
+
+| Metric | Result |
+|---|---:|
+| Macro precision | 98.63% |
+| Macro recall | 99.62% |
+| Weighted F1 | 98.87% |
+| Total test samples | 27,048 |
+| Correct predictions | 26,742 |
+| Incorrect predictions | 306 |
+
+**Why did it win?** It achieved the highest validation Macro-F1 among all 16 experiments. It was selected using validation performance, not testing performance.
+
+**Saved model:** `best_vgg16.keras`
+
+**Limitation:** It showed mild signs of overfitting, and although the existing data leakage checks passed, visual similarity between drawings across partitions has not been fully investigated.
