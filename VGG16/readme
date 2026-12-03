@@ -1,0 +1,9 @@
+Random Search Trial 7 was selected as the final VGG16 model because it achieved the highest validation macro-F1 score of 99.021%.
+
+Although the model exhibited signs of mild overfitting, particularly through the difference between training and validation loss, it maintained strong generalization performance. The training, validation and testing accuracy scores were 99.920%, 98.792% and 98.869%, respectively.
+
+Early stopping played an important role in controlling overfitting. The model achieved its highest validation macro-F1 at epoch 19, after which validation performance declined. Training was stopped at epoch 23, and the best-performing checkpoint was retained.
+
+Additional experiments involving dropout, L2 regularization, Batch Normalization, learning-rate scheduling and fine-tuning were conducted. None achieved a higher validation macro-F1 than Random Search Trial 7. Therefore, these additional techniques were not retained in the final architecture.
+
+The final model demonstrated strong generalization on the held-out test drawings, with a test accuracy of 98.869% and a macro-F1 score of 99.109%. Nevertheless, further evaluation on independent industrial drawings is recommended to establish its robustness beyond the PID2Graph dataset.
