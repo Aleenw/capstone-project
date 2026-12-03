@@ -1,0 +1,181 @@
+﻿old_id,old_name,new_name,action,boxes
+0,3 Way Ball Valve,3 Way Ball Valve,keep,105
+1,3 Way Gate Valve,3 Way Gate Valve,keep,789
+2,3 Way Globe Valve,3 Way Globe Valve,keep,182
+3,4 Way Ball Valve,4 Way Ball Valve,keep,89
+4,4 Way Gate Valve,4 Way Gate Valve,keep,411
+5,Alkyalation,,drop_not_in_pid,20
+6,Angle Blowdown,,drop_not_in_pid,114
+7,Angle GlobeValve,Angle GlobeValve,keep,101
+8,Angle Valve,Angle Valve,keep,548
+9,Automatic Stoker,,drop_not_in_pid,10
+10,Axial Compressor,Axial Compressor,keep,27
+11,Axical COMP,Axial Compressor,rename_or_merge,9
+12,BackPressure Regulator,BackPressure Regulator,keep,388
+13,Balance Diaphragm Gate Valve,Balance Diaphragm Gate Valve,keep,151
+14,Ball Valve,Ball Valve,keep,2035
+15,Bleeder Valve,Bleeder Valve,keep,693
+16,Boom Loader,,drop_not_in_pid,10
+17,Butterfly Valve,Butterfly Valve,keep,1080
+18,Cavity Pump,Cavity Pump,drop_rare,17
+19,Centrifugal Blower,,drop_not_in_pid,20
+20,Centrifugal Compressor,Centrifugal Compressor,keep,86
+21,Centrifugal Pump,,drop_not_in_pid,1818
+22,Check Valve,Check Valve,keep,1265
+23,Chimney Tower,Chimney Tower,drop_rare,10
+24,Closed Ball Valve,Closed Ball Valve,keep,50
+25,Closed Gate Valve,Closed Gate Valve,keep,242
+26,Cock Globe Valve,Cock Globe Valve,keep,52
+27,Cock Valve,Cock Valve,keep,216
+28,Compressor Turbine,Compressor Turbine,drop_rare,18
+29,Conveyor,,drop_not_in_pid,10
+30,Counterflow Forced Draft,Counterflow Forced Draft,drop_rare,10
+31,Counterflow Natural Draft,Counterflow Natural Draft,drop_rare,10
+32,Crossflow Inducted,Crossflow Inducted,drop_rare,10
+33,Cylinder,,drop_not_in_pid,9
+34,Diaphragm Valve,Diaphragm Valve,keep,540
+35,Diesel Motor,Diesel Motor,drop_rare,10
+36,Double Flow Turbine,Double Flow Turbine,keep,20
+37,Drum,Drum,keep,20
+38,Ejector,,drop_not_in_pid,35
+39,Electric Motor,Electric Motor,drop_rare,10
+40,Electric operator gate valve,Electric operator gate valve,keep,58
+41,Elevator,,drop_not_in_pid,20
+42,Fail Closed Safe Position,Fail Safe Position,rename_or_merge,173
+43,Fail Indeterminate Safe Position,Fail Safe Position,rename_or_merge,95
+44,Fail Lock Safe Position,Fail Safe Position,rename_or_merge,114
+45,Fail Open Safe Position,Fail Safe Position,rename_or_merge,222
+46,Fan Blades,,drop_not_in_pid,62
+47,Flanged,,drop_non_equipment,274
+48,Flanged Ball,,drop_not_in_pid,18
+49,Flanged Butterfly,,drop_not_in_pid,18
+50,Flanged Cock,,drop_not_in_pid,18
+51,Flanged Ends,,drop_non_equipment,30
+52,Flanged Globe,,drop_not_in_pid,47
+53,Float Operated Valve,Float Operated Valve,keep,192
+54,Flow Controller,Flow Controller,drop_rare,9
+55,Flow Recorder,Flow Recorder,drop_rare,9
+56,Flow Transmitter,Flow Transmitter,drop_rare,9
+57,Flowmeter,Flowmeter,drop_rare,9
+58,Fluid Catalytic Cracking,,drop_not_in_pid,10
+59,Fluid Cooking,,drop_not_in_pid,10
+60,Fluidzed Recactor,Fluidized Reactor,drop_rare,10
+61,Furnace,Furnace,drop_rare,10
+62,Gate Valve,Gate Valve,keep,3325
+63,Gauge,Gauge,keep,241
+64,Gear Pump,,drop_not_in_pid,174
+65,Globe Valve,Globe Valve,keep,845
+66,Hand Operated Angle Valve,Hand Operated Angle Valve,keep,199
+67,Hand Operated Ball Valve,Hand Operated Ball Valve,keep,70
+68,Hand Operated Gate Valve,Hand Operated Gate Valve,keep,1108
+69,Hand Operated Globe Valve,Hand Operated Globe Valve,keep,198
+70,Heat Exchanger,Heat Exchanger,drop_rare,9
+71,Hoist,,drop_not_in_pid,10
+72,Horizontal Pump,,drop_not_in_pid,62
+73,Horizontal Vessel,Horizontal Vessel,drop_rare,18
+74,Hydraulic Closed Valve,Hydraulic Closed Valve,keep,27
+75,Hydraulic Operated Ball Valve,Hydraulic Operated Ball Valve,keep,130
+76,Hydraulic Operated Gate Valve,Hydraulic Operated Gate Valve,keep,241
+77,Hydraulic Operated Globe Valve,Hydraulic Operated Globe Valve,keep,259
+78,Hydrocracking,,drop_not_in_pid,10
+79,Hydrodesulferization,,drop_not_in_pid,10
+80,Integrated Block Valve,Integrated Block Valve,keep,86
+81,Knife Valve,Knife Valve,keep,132
+82,Level Alarm,Level Alarm,drop_rare,11
+83,Level Alarm High,Level Alarm,drop_rare,2
+84,Level Alarm Low,Level Alarm,drop_rare,2
+85,Level Controller,Level Controller,drop_rare,9
+86,Level Indicator,Level Indicator,keep,36
+87,Level Meter,Level Meter,drop_rare,18
+88,Level Recorder,Level Recorder,keep,27
+89,Level Transmitter,Level Transmitter,keep,9
+90,Level Trasmitter,Level Transmitter,rename_or_merge,18
+91,Liquid Ring Vacuum,,drop_not_in_pid,10
+92,Mangnetic,Magnetic,drop_rare,18
+93,Manhole,,drop_not_in_pid,18
+94,Mixer,Mixer,drop_rare,10
+95,Mixing Reactor,Mixing Reactor,drop_rare,10
+96,Motor,Motor,keep,87
+97,Motor Driven Turbine,Motor Driven Turbine,keep,52
+98,Motor Operated Angle Valve,Motor Operated Angle Valve,keep,232
+99,Motor Operated Butterfly Valve,Motor Operated Butterfly Valve,keep,84
+100,Motor Operated Diaphragm Valve,Motor Operated Diaphragm Valve,keep,157
+101,Motor Operated Gate Valve,Motor Operated Gate Valve,keep,445
+102,Motor Operated Globe Valve,Motor Operated Globe Valve,keep,240
+103,Motor Operated Plug Valve,Motor Operated Plug Valve,keep,132
+104,Motor closed Gate Valve,Motor Operated Gate Valve,rename_or_merge,45
+105,Needle Valve,Needle Valve,keep,1497
+106,Not Gate,,drop_not_in_pid,18
+107,Odometer,Odometer,drop_rare,18
+108,Oil Burner,,drop_not_in_pid,10
+109,Orifice,Orifice,keep,546
+110,Overhead Conveyor,,drop_not_in_pid,10
+111,PRV,PRV,keep,263
+112,PSV,PSV,keep,752
+113,Packed Tower,Packed Tower,drop_rare,10
+114,Pinch Valve,Pinch Valve,keep,184
+115,Piston Operated Valve,Piston Operated Valve,keep,278
+116,Plate Tower,Plate Tower,drop_rare,10
+117,Plug Valve,Plug Valve,keep,682
+118,Pneumatic-Diaphragm 3 Way Valve,Pneumatic-Diaphragm 3 Way Valve,drop_rare,8
+119,Pneumatic-Diaphragm Angle Valve,Pneumatic-Diaphragm Angle Valve,keep,185
+120,Pneumatic-Diaphragm Ball Valve,Pneumatic-Diaphragm Ball Valve,drop_rare,18
+121,Pneumatic-Diaphragm Butterfly Valve,Pneumatic-Diaphragm Butterfly Valve,keep,187
+122,Pneumatic-Diaphragm Gate Valve,Pneumatic-Diaphragm Gate Valve,keep,2737
+123,Pneumatic-Diaphragm Globe Valve,Pneumatic-Diaphragm Globe Valve,keep,320
+124,Positive Displacement,,drop_not_in_pid,32
+125,Powered Gate Valve,Powered Gate Valve,keep,304
+126,Pressure Balance Diaphragm,Pressure Balance Diaphragm,drop_rare,9
+127,Pressure Controller,Pressure Controller,keep,38
+128,Pressure Gauge,Gauge,rename_or_merge,27
+129,Pressure Indicating Controller,Pressure Indicating Controller,keep,29
+130,Pressure Indicator,Pressure Indicator,keep,29
+131,Pressure Recorder,Pressure Recorder,keep,29
+132,Pressure Recording Controller,Pressure Recording Controller,keep,29
+133,Pressure Regulator,Pressure Regulator,keep,359
+134,Pressure Transmitter,Pressure Transmitter,keep,45
+135,Progressive Cavity Pump,,drop_not_in_pid,36
+136,Quarter Turn Valve Double Acting,Quarter Turn Valve Double Acting,keep,128
+137,Quarter Turn Valve Spring Acting,Quarter Turn Valve Spring Acting,keep,82
+138,Reciprocation  Compressor,Reciprocating Compressor,rename_or_merge,28
+139,Relief Valve,Relief Valve,keep,65
+140,Rotameter,Rotameter,keep,254
+141,Rotary Compressor,Rotary Compressor,keep,29
+142,Rotary Meter,Rotary Meter,keep,28
+143,Rotary Piston-Pneumatic Butterfly Valve,Rotary Piston-Pneumatic Butterfly Valve,drop_rare,10
+144,Rotary Piston-Pneumatic Closed Gate Valve,Rotary Piston-Pneumatic Closed Gate Valve,keep,72
+145,Rotary Piston-Pneumatic Gate Valve,Rotary Piston-Pneumatic Gate Valve,keep,669
+146,Rotary Valve,Rotary Valve,keep,84
+147,Sampler,Sampler,drop_rare,18
+148,Scraper Conveyor,,drop_not_in_pid,10
+149,Screw Conveyor,,drop_not_in_pid,10
+150,Screw Pump,,drop_not_in_pid,107
+151,Skip Hoist,,drop_not_in_pid,10
+152,Slide Valve,Slide Valve,keep,84
+153,Socket Ends,,drop_non_equipment,10
+154,Socket Weld,,drop_non_equipment,55
+155,Solenoid Closed Valve,Solenoid Closed Valve,keep,155
+156,Solenoid Operated Gate Valve,Solenoid Operated Gate Valve,keep,317
+157,Stop Valve,Stop Valve,keep,222
+158,Sump Pump,,drop_not_in_pid,53
+159,Tank,,drop_not_in_pid,57
+160,Temp Ind,Temp Indicator,drop_rare,9
+161,Temp Indicator,Temp Indicator,drop_rare,9
+162,Treaded,,drop_non_equipment,55
+163,Triple Fan Blade,,drop_not_in_pid,44
+164,Tubular,,drop_not_in_pid,10
+165,Turbine Driver,,drop_not_in_pid,27
+166,Turbine Pump,Turbine Pump,drop_rare,1
+167,Vaccum Pump,,drop_not_in_pid,36
+168,Vane Pump,Vane Pump,drop_rare,2
+169,Vertical Pump,,drop_not_in_pid,97
+170,Vertical Vessel,Vertical Vessel,drop_rare,18
+171,Welded,,drop_non_equipment,55
+172,bolier,Boiler,drop_rare,1
+173,pneumatic,,drop_not_in_pid,41
+174,pressure safety Valve,PSV,rename_or_merge,2
+175,radio link,,drop_not_in_pid,9
+176,reformer,,drop_not_in_pid,10
+177,temp controller,temp controller,drop_rare,9
+178,temp recorder,temp recorder,drop_rare,11
+179,temp trasmitter,Temp Transmitter,rename_or_merge,28
