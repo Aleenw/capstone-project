@@ -1,54 +1,174 @@
-# CarShield AI | CAN Bus Anomaly Detection
+# TAKWEEN — VGG16 P&ID Symbol Classification
 
-CarShield AI learns what normal vehicle traffic looks like on a Controller Area Network (CAN) bus. A neural network called an autoencoder compresses each CAN message into four numbers and tries to reconstruct the original features. The mean squared difference between the input and reconstruction gives each message an anomaly score. A higher score means the message was harder for the model to reconstruct.
+## Model Overview
 
-The tuned model reduced reconstruction error on held-out normal traffic by **73.5%**. Attack detection is the next evaluation step. The notebooks include labeled test data, but report no detection threshold, precision, recall, or F1 score.
+This model is part of the computer vision component of TAKWEEN. It uses transfer learning with VGG16 pretrained on ImageNet to classify individual symbols in Piping and Instrumentation Diagrams (P&IDs) from the PID2Graph dataset.
 
-## Data and features
+The model takes a cropped region of a P&ID as input and predicts the probability of each of 10 classes: arrow, background, connector, crossing, general, inlet/outlet, instrumentation, pump, tank and valve.
 
-The project uses the [Car-Hacking Dataset on Kaggle](https://www.kaggle.com/datasets/pranavjha24/car-hacking-dataset). It includes one normal driving capture and four labeled captures covering denial-of-service (DoS), fuzzy, gear spoofing, and RPM spoofing. Each labeled capture contains both regular (`R`) and injected (`T`) messages.
+Its purpose is to support automated identification of engineering components for later stages of TAKWEEN, including diagram interpretation and graph-based analysis. The model performs symbol classification only; it does not locate symbols in full drawings, read text, determine connectivity or assess engineering risks independently.
 
-The EDA notebook checks that each message contains the number of payload bytes specified by its Data Length Code (DLC). Preprocessing splits the 988,871 normal messages in order into **791,096 training** and **197,775 validation** messages. It fits a MinMax scaler on the training split and uses the same transformation on validation and test data.
+## Notebook Workflow — How the Model Was Developed
 
-| Model input | Features |
-| --- | --- |
-| Baseline and tuned models | CAN identifier, DLC, and eight payload bytes (`Byte0` through `Byte7`) |
-| Timing model | The same ten features, plus the time since the previous message and the time since the previous message with the same CAN identifier |
+The notebook follows a complete computer vision workflow, from the cleaned EDA outputs to the selection and evaluation of the final model.
 
-## Results
+### 1. Dataset preparation and EDA
 
-The tuning notebook compared 12 configurations, varying learning rate, batch size, layer widths and depth, early stopping, L2 regularization, and dropout. E09 achieved the lowest mean squared error (MSE) on the normal validation split.
+- Loaded the deduplicated PID2Graph graph and node annotation tables produced during the previous EDA stage.
+- Used complete P&ID drawings only, excluding patched drawings from this CNN experiment.
+- Filtered invalid bounding-box and label annotations, retaining 264,697 valid crop candidates from 265,198 complete-drawing nodes (501 excluded).
+- Reviewed class distributions and kept the original graph topology unchanged.
 
-| Model | Hidden layers | Parameters | Normal validation MSE |
-| --- | --- | ---: | ---: |
-| Baseline | 8 → 4 → 8 | 254 | 0.008027 |
-| Tuned (E09) | 16 → 8 → 4 → 8 → 16 | 702 | **0.002130** |
+### 2. Drawing-level splitting and class balancing
 
-E09 used Adam with a learning rate of 0.003 and a batch size of 256. Training stopped after 39 epochs and restored the best weights.
+- Reused the existing drawing-level train/validation/test split with seed 42.
+- Identified that the original validation set contained no inlet/outlet samples. Moved three complete training drawings into validation to ensure all ten classes were represented. The original test drawing set remained unchanged.
+- Undersampled majority classes and oversampled minority classes only in training, targeting 5,872 samples per class. Validation and test retained their natural class distributions.
 
-The separate timing experiment compared both baseline architectures after 20 epochs. On the ten features they share, the timing model had a higher MSE (0.0131) than the original baseline (0.0080). Whether timing helps identify injected messages remains an open question.
+| Partition | Complete drawings | Symbol samples | Unique crop references |
+|---|---:|---:|---:|
+| Training (balanced) | 606 | 58,720 | 33,321 |
+| Validation | 79 | 26,983 | 26,983 |
+| Testing | 77 | 27,048 | 27,048 |
 
-## Run the project
+Oversampling repeats existing training crops; it does not create new independent images.
 
-**To reproduce tuning from the prepared data**, place `04_Tuning.ipynb`, `baseline_autoencoder.keras`, and `CAN_Bus_Preprocessed_Data.zip` in the same working directory. In Google Colab, run this cell there before starting the tuning notebook.
+### 3. Image extraction and preprocessing
 
-```python
-from zipfile import ZipFile
+- Used the GraphML bounding boxes to extract individual component crops from the original P&ID images.
+- Included a context margin of 10% of the larger box dimension (at least 4 pixels), clipped to the image boundaries.
+- Preserved the crop aspect ratio with white padding and bilinear resizing to 224 × 224 RGB pixels.
+- Visually inspected examples of the ten classes.
+- Applied VGG16 ImageNet preprocessing (RGB to BGR and subtraction of the fixed ImageNet channel means, without dividing by 255).
+- Encoded class labels as one-hot vectors and built batched TensorFlow data pipelines, shuffling only the training dataset.
 
-with ZipFile("CAN_Bus_Preprocessed_Data.zip") as archive:
-    for name in ["train_scaled.parquet", "validation_scaled.parquet"]:
-        archive.extract(name, ".")
-```
+### 4. Baseline and transfer learning
 
-Run `04_Tuning.ipynb` from top to bottom. It saves the selected model to `models/best_ae.keras`, the experiment table to `results/tuning_results.csv`, and the selected settings to `configs/best_config.json`. The supplied `best_ae.keras` is available for scoring without retraining.
+- Loaded VGG16 with ImageNet weights, removed its original classification head and froze the convolutional backbone.
+- Added Global Average Pooling and a custom dense classification head with a ten-class softmax output.
+- Trained the baseline with Adam and categorical cross-entropy, monitoring accuracy, loss and macro-F1.
+- Used EarlyStopping and ModelCheckpoint in the experiments to retain the best validation macro-F1 checkpoint (patience: 4 epochs).
 
-**To rebuild from raw data**, use Google Colab for the Drive and download cells. The notebooks use Python, pandas, NumPy, scikit-learn, TensorFlow/Keras, Matplotlib, seaborn, KaggleHub, and a Parquet engine such as PyArrow.
+### 5. Hyperparameter optimization and generalization experiments
 
-| Order | Notebook | What it does |
-| --- | --- | --- |
-| 1 | `ElectricCar_EDA.ipynb` | Downloads the raw captures, cleans the messages, explores traffic patterns, and writes five Parquet files to the `CAN_Cleaned` folder in Google Drive. |
-| 2 | `Preprocessing (1).ipynb` | Reads the five cleaned files from the working directory. Creates scaled datasets for the ten-feature and twelve-feature experiments. |
-| 3 | `Autoencoder_Baseline_time.ipynb` | Reads both ZIP archives, compares reconstruction errors, and saves `baseline_autoencoder.keras` and `time_autoencoder.keras`. |
-| 4 | `04_Tuning.ipynb` | Loads the ten-feature baseline and the extracted training and validation files, then runs the tuning experiments. |
+Ran ten reproducible Random Search trials using `ParameterSampler`. The search covered:
 
-Copy the cleaned Parquet files into the preprocessing working directory before step 2. In that notebook, the first Colab download cell reuses the name `files` for the download module. To run both feature pipelines in one session, change the import to `from google.colab import files as colab_files` and use `colab_files.download(...)` for both downloads. Keep both generated archives beside the baseline comparison notebook. The twelve-feature archive, `CAN_Bus_Preprocessed_Data_Time_Features.zip`, is generated in step 2 and is needed only for the timing comparison.
+| Parameter | Search values |
+|---|---|
+| Learning rate | 0.00001, 0.0001, 0.0003, 0.001 |
+| Dense layers | 1, 2, 3 |
+| Neurons per layer | 64, 128, 256, 512 |
+| Batch size | 16, 32, 64 |
+| Maximum epochs | 20, 30, 50 |
+| Dropout | 0, 0.2, 0.3, 0.4, 0.5 |
+
+After Random Search, five additional experiments tested dropout, L2 regularization, batch normalization, learning-rate scheduling (`ReduceLROnPlateau`) and fine-tuning VGG16's fifth convolutional block. All experiments used the same drawing partitions. The baseline and ten random trials plus these five experiments made 16 runs in total.
+
+### 6. Compare experiments and select the winner
+
+The notebook compared learning curves and ranked all experiments by validation macro-F1, using validation accuracy as a tie-breaker. Macro-F1 gives each class equal weight, which is useful because the validation and test datasets are imbalanced.
+
+| Experiment | Validation macro-F1 |
+|---|---:|
+| Random Search Trial 7 (winner) | **99.021%** |
+| Fine-tuning | 99.007% |
+| Random Search Trial 10 | 98.998% |
+| Batch normalization | 98.990% |
+| Dropout comparison | 98.893% |
+| Learning-rate scheduling | 98.677% |
+| L2 regularization | 98.267% |
+| Baseline | 98.014% |
+
+The winning configuration improved validation macro-F1 by approximately 1.007 percentage points over the baseline. This comparison does not establish the independent effect of any single hyperparameter, and the small differences between the leading models are not evidence of statistical significance.
+
+### 7. Final evaluation and export
+
+- Evaluated only the validation-selected model on the held-out test set of 27,048 symbol crops.
+- Generated a classification report, confusion matrices, saved predictions and training/validation learning curves.
+- Compared training, validation and testing metrics and discussed signs of overfitting and generalization limitations.
+- Exported the winning Keras model, class mapping, preprocessing configuration, experiment histories and evaluation results. The recovered notebook also includes results-only review cells so the saved results can be inspected without retraining.
+
+## Selected Model
+
+**Random Search Trial 7 (`random_07`)** was selected because it achieved the highest validation macro-F1 score (**99.021%**) among 16 experiments. Model selection was based on validation performance, not test performance.
+
+### Winning Hyperparameters
+
+| Hyperparameter | Selected configuration |
+|---|---|
+| Architecture | VGG16 + Global Average Pooling |
+| Pretrained weights | ImageNet |
+| Input size | 224 × 224 × 3 (RGB) |
+| Optimizer | Adam |
+| Learning rate | 0.0001 |
+| Hidden dense layers | 3 |
+| Neurons per hidden layer | 256 |
+| Hidden activation | ReLU |
+| Output activation | Softmax (10 classes) |
+| Batch size | 32 |
+| Dropout | 0 |
+| L2 regularization | 0 |
+| Batch normalization | No |
+| Fine-tuning | No (frozen VGG16 backbone) |
+| Maximum epochs | 50 |
+| Best epoch | 19 |
+| Early stopping epoch | 23 |
+
+## Model Performance
+
+| Metric | Training | Validation | Testing |
+|---|---:|---:|---:|
+| Accuracy | 99.920% | 98.792% | **98.869%** |
+| Macro-F1 | 99.920% | 99.021% | **99.109%** |
+| Loss | 0.002354 | 0.062011 | 0.056848 |
+
+### Additional Test Results
+
+| Metric | Result |
+|---|---:|
+| Macro precision | 98.632% |
+| Macro recall | 99.620% |
+| Weighted F1 | 98.869% |
+| Total test samples | 27,048 |
+| Correct predictions | 26,742 |
+| Incorrect predictions | 306 |
+
+## Results and Discussion
+
+The final model achieved strong classification performance on the held-out PID2Graph test drawings. A difference between training and validation performance indicates mild overfitting. Early stopping helped limit this issue by retaining the best checkpoint from epoch 19 and stopping training at epoch 23.
+
+Additional experiments evaluated dropout, L2 regularization, batch normalization, learning-rate scheduling and fine-tuning. None surpassed Random Search Trial 7 in validation macro-F1, so these techniques were not retained in the final model.
+
+## Limitations and Future Work
+
+### Data leakage prevention and verification
+
+The original notebook already implemented the following safeguards:
+
+- Split by complete drawing, rather than randomly splitting individual symbol crops.
+- Used previously deduplicated GraphML annotations and asserted that GraphML hashes and image paths did not appear in multiple partitions.
+- Restricted oversampling to the training set and asserted that training drawing IDs did not overlap validation or test drawing IDs.
+- Selected the final model using validation performance and evaluated it on the unchanged test drawing set.
+
+Reviewing the saved crop manifests also confirmed zero cross-partition overlap in drawing IDs, GraphML hashes, image paths and crop paths. These checks provide evidence against direct sample overlap at the annotation/path level, but they do not compare the actual image pixels.
+
+The strong test score demonstrates performance on the held-out PID2Graph partition; it does **not** prove the absence of data leakage. Exact image-content hashing, perceptual similarity checks and drawing-template/family independence audits were not performed. Different files can contain identical or near-identical drawings, even when their paths or annotation hashes differ. Conversely, visually similar standardized symbols are not automatically evidence of leakage.
+
+### Remaining limitations
+
+- Mild signs of overfitting remain; early stopping helps control them but cannot prevent data leakage.
+- Inlet/outlet test performance is based on only eight samples from one drawing, so its generalizability is uncertain.
+- This is crop-level classification using ground-truth bounding boxes, not full-drawing object detection.
+- Further evaluation on independent industrial P&IDs is needed to assess real-world generalization.
+
+The model can be integrated with symbol detection, OCR and graph-based analysis in later stages of TAKWEEN.
+
+## Repository Files
+
+| File | Description |
+|---|---|
+| `best_vgg16.keras` | Trained winning model, ready for inference without retraining |
+| `TAKWEEN_VGG16_Recovered_Results.ipynb` | Experiment notebook with training and evaluation results |
+| `VGG16_final_results.zip` | Evaluation metrics, plots, training histories, class mapping, model configuration and saved model |
+
+For inference, use the same preprocessing as training: crop the symbol with its context margin (10% of the larger bounding-box dimension, at least 4 pixels), pad and resize to 224 × 224 in RGB with white padding, and apply `tf.keras.applications.vgg16.preprocess_input` to float32 pixel values in the 0–255 range. The output indices follow `class_mapping.json` inside the results ZIP.
