@@ -1,38 +1,38 @@
 # capstone-project
 
-مشروع TAKWEEN AI: تحويل مخططات P&ID إلى توأم رقمي قابل للتعديل والمحاكاة.
+TAKWEEN AI: converts P&ID drawings into an editable, simulation-ready digital twin.
 
-## هيكل المشروع ومراحل العمل
+## Project structure and stages
 
-| المجلد | المرحلة | الحالة |
+| Folder | Stage | Status |
 |---|---|---|
-| `preprocessing/` | المرحلة 01: رفع المخطط وتجهيزه (تحويل PDF، تحسين، إزالة الضوضاء، تصحيح الميلان) | قيد العمل |
-| `vision/` | المرحلة 02: الرؤية الحاسوبية (M1 كشف الرموز، M2 الخطوط، M3 التقاطع) | لم تبدأ |
-| `ocr_nlp/` | المرحلة 02: OCR وفهم النصوص (M5) | لم تبدأ |
-| `graph/` | المرحلة 03: إعادة بناء الرسم البياني (M4) | لم تبدأ |
-| `schemas/` | الـ Canonical Schema وعقود الـ API | لم تبدأ |
-| `data_gen/` | مولّد HydroPID من بذور WNTR | لم تبدأ |
-| `sim/` | المرحلة 05: المحاكاة (WNTR / EPANET) | لم تبدأ |
-| `ml/` | المرحلة 06: PCAV (M7 ومعايرة الثقة) | لم تبدأ |
-| `rag/` | الاسترجاع (bge-m3 وBM25) | لم تبدأ |
-| `agent/` | المرحلة 07: الوكيل (LangGraph) | لم تبدأ |
-| `api/` | خدمة FastAPI | لم تبدأ |
-| `web/` | الواجهة (React) | لم تبدأ |
-| `eval/` | المقاييس والمقارنات | لم تبدأ |
-| `fixtures/` | بيانات تجريبية للاختبار | لم تبدأ |
-| `tests/` | اختبارات الوحدات والتكامل | لم تبدأ |
-| `docs/` | التوثيق وملفات التراخيص | لم تبدأ |
-| `data/` | الداتاسيت (لا تُرفع على Git) | — |
+| `preprocessing/` | Stage 01: drawing upload and preparation (PDF conversion, enhancement, noise removal, skew correction) | In progress |
+| `vision/` | Stage 02: computer vision (M1 symbol detection, M2 line detection, M3 crossing vs. junction) | Started (first step: data) |
+| `ocr_nlp/` | Stage 02: OCR and text understanding (M5) | Not started |
+| `graph/` | Stage 03: graph reconstruction (M4) | Not started |
+| `schemas/` | Canonical schema and API contracts | Not started |
+| `data_gen/` | HydroPID generator from WNTR seeds | Not started |
+| `sim/` | Stage 05: simulation (WNTR / EPANET) | Not started |
+| `ml/` | Stage 06: PCAV (M7 and confidence calibration) | Not started |
+| `rag/` | Retrieval (bge-m3 and BM25) | Not started |
+| `agent/` | Stage 07: agent (LangGraph) | Not started |
+| `api/` | FastAPI service | Not started |
+| `web/` | Frontend (React) | Not started |
+| `eval/` | Metrics and comparisons | Not started |
+| `fixtures/` | Test data | Not started |
+| `tests/` | Unit and integration tests | Not started |
+| `docs/` | Documentation and license files | Not started |
+| `data/` | Datasets (not uploaded to Git) | - |
 
-## الفروع في Git
+## Git branches
 
-- `main`: النسخة المعروضة.
-- `dev`: التكامل.
-- `feat/<area>-<name>`: كل مهمة على حدة.
+- `main`: the released version.
+- `dev`: integration.
+- `feat/<area>-<name>`: one branch per task.
 
-## التشغيل الحالي (المرحلة 01)
+## Current run command (Stage 01)
 
 ```
-python preprocessing/preprocess.py data/samples/اسم_الملف.pdf
+python preprocessing/preprocess.py data/samples/file_name.pdf
 ```
-النتائج تطلع في مجلد `output/`.
+Results are written to the `output/` folder.
