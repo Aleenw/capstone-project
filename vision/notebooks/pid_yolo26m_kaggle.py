@@ -26,7 +26,7 @@ import torch
 from ultralytics import YOLO
 
 # ---------------------------------------------------------------- config
-MODEL = "yolo26m.pt"       # or "yolo11m.pt"
+MODEL = "yolo26m.pt"
 RUN_NAME = "pid_m1_clean"
 EPOCHS = 50
 IMGSZ = 640
