@@ -1,5 +1,10 @@
+"""Stage 01: preprocessing for P&ID drawings.
+
+Converts PDF pages to images and applies cleaning: denoising, background
+normalization, contrast stretch and deskew. Output goes to the output folder.
+"""
 import os, sys, argparse, tempfile
-import pymupdf as fitz  
+import pymupdf as fitz
 import cv2
 import numpy as np
 
@@ -8,13 +13,13 @@ SUPPORTED = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}
 
 def check_input(path):
     if not os.path.isfile(path):
-        raise SystemExit(f"خطأ: الملف غير موجود: {path}")
+        raise SystemExit(f"Error: file not found: {path}")
     ext = os.path.splitext(path)[1].lower()
     if ext not in SUPPORTED:
         raise SystemExit(
-            f"خطأ: الصيغة {ext or '(بدون امتداد)'} غير مدعومة في هذه المرحلة.\n"
-            f"الصيغ المدعومة: {', '.join(sorted(SUPPORTED))}\n"
-            "ملفات DWG وXML تحتاج تحويل لصورة أو PDF قبل المعالجة."
+            f"Error: format {ext or '(no extension)'} is not supported at this stage.\n"
+            f"Supported formats: {', '.join(sorted(SUPPORTED))}\n"
+            "DWG and XML files must be converted to an image or PDF first."
         )
     return ext
 
@@ -30,15 +35,22 @@ def pdf_to_images(pdf_path, out_dir, dpi=300):
 
 
 def normalize_background(gray, k=121):
-    """يوحّد خلفية الورق: يشيل التظليل والحواف الرمادية."""
+    """Evens out the paper background: removes shading and gray edges."""
     bg = cv2.morphologyEx(gray, cv2.MORPH_CLOSE,
                           cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
     bg = cv2.GaussianBlur(bg, (0, 0), 15)
     return cv2.divide(gray, bg, scale=255)
 
 
+def stretch_contrast(gray, low=0.5, high=99.5):
+    """Stretches contrast: lines get darker and the background whiter, without erasing small symbols."""
+    lo, hi = np.percentile(gray, low), np.percentile(gray, high)
+    out = (gray.astype(np.float32) - lo) * 255.0 / max(hi - lo, 1.0)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def line_angle(gray):
-    """زاوية الميلان من الخطوط الطويلة فقط، عشان النقاط والبقع ما تأثر على القياس."""
+    """Skew angle measured from long lines only, so dots and specks do not affect it."""
     bw = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                cv2.THRESH_BINARY_INV, 31, 15)
     edges = cv2.Canny(bw, 50, 150)
@@ -60,11 +72,12 @@ def line_angle(gray):
 def preprocess(in_path, out_path):
     img = cv2.imread(in_path)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    gray = cv2.medianBlur(gray, 5)                                      # ضوضاء الملح والفلفل
-    gray = cv2.fastNlMeansDenoising(gray, None, h=12,
+    # Note: no medianBlur here, because it erodes thin lines and small text.
+    gray = cv2.fastNlMeansDenoising(gray, None, h=6,                   # light noise removal only
                                     templateWindowSize=7, searchWindowSize=21)
-    gray = normalize_background(gray)                                   # توحيد الخلفية
-    ang = line_angle(gray)                                              # قياس الميلان
+    gray = normalize_background(gray)                                   # even out the background
+    gray = stretch_contrast(gray)                                       # keep symbols and lines sharp
+    ang = line_angle(gray)                                              # measure skew
     h, w = gray.shape
     M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1.0)
     gray = cv2.warpAffine(gray, M, (w, h), flags=cv2.INTER_CUBIC, borderValue=255)
@@ -73,7 +86,7 @@ def preprocess(in_path, out_path):
 
 
 def collect_inputs(arg):
-    """يقبل ملف واحد أو مجلد كامل، ويتجاهل الملفات المؤقتة (مثل ~$) والمخفية."""
+    """Accepts a single file or a whole folder, and skips temp files (~$) and hidden files."""
     if os.path.isdir(arg):
         files = sorted(
             os.path.join(arg, f) for f in os.listdir(arg)
@@ -81,37 +94,37 @@ def collect_inputs(arg):
             and os.path.splitext(f)[1].lower() in SUPPORTED
         )
         if not files:
-            raise SystemExit(f"خطأ: ما فيه ملفات مدعومة داخل: {arg}")
+            raise SystemExit(f"Error: no supported files found in: {arg}")
         return files
     check_input(arg)
     return [arg]
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="المرحلة 01: المعالجة المسبقة للمخططات")
-    parser.add_argument("input", help="ملف واحد أو مجلد")
-    parser.add_argument("--out", default="output", help="مجلد النتائج")
+    parser = argparse.ArgumentParser(description="Stage 01: preprocessing of P&ID drawings")
+    parser.add_argument("input", help="a single file or a folder")
+    parser.add_argument("--out", default="output", help="output folder")
     args = parser.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
     total = 0
     for src in collect_inputs(args.input):
         ext = os.path.splitext(src)[1].lower()
-        # الصفحات الأصلية تنحفظ في مجلد مؤقت وتنحذف بعد المعالجة، والنتيجة النظيفة بس تنحفظ في output
+        # Original pages are saved to a temp folder and deleted after processing; only clean results go to output
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 pages = pdf_to_images(src, tmp) if ext == ".pdf" else [src]
-            except Exception as e:  # ملف تالف أو ما يُفتح: نتخطاه ونكمل الباقي
-                print(f"تخطيت (تعذّر فتح الملف): {os.path.basename(src)} -> {e}")
+            except Exception as e:  # corrupt or unreadable file: skip it and continue
+                print(f"Skipped (cannot open file): {os.path.basename(src)} -> {e}")
                 continue
             for p in pages:
                 name = os.path.splitext(os.path.basename(p))[0]
                 if cv2.imread(p) is None:
-                    print("تخطيت (تعذّر قراءة الصورة):", p)
+                    print("Skipped (cannot read image):", p)
                     continue
                 if ext == ".pdf":
                     name = f"{os.path.splitext(os.path.basename(src))[0]}_{name}"
                 ang = preprocess(p, os.path.join(args.out, f"{name}_clean.png"))
-                print(f"تم: {name} (تصحيح {ang:.2f}°)")
+                print(f"Done: {name} (skew corrected {ang:.2f} deg)")
                 total += 1
-    print(f"المجموع: {total} صورة في مجلد {args.out}/")
+    print(f"Total: {total} image(s) in folder {args.out}/")
