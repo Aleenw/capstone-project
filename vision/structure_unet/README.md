@@ -65,4 +65,4 @@ Symbol box recall by class:
    - `"search"`: the 6-trial hyperparameter search, run as Save & Run All (Commit);
    - `"train"`: the full training, run as Save & Run All (Commit). The search result is already set: `encoder="resnet34", lr=1e-3`.
 
-The trained weights (`best.pt`, 98 MB) are attached to the GitHub Release `unet-v1` and are not in the repository.
+The trained weights are in `vision/weights/structure_unet_best.pt` (93 MiB, PyTorch checkpoint with `model` state dict and `cfg`). Load them with `UNet3Heads(ckpt["cfg"]["encoder"], weights=None)` from the notebook, then `load_state_dict(ckpt["model"])`.
