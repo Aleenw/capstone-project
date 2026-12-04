@@ -1,0 +1,14 @@
+# Local inputs and generated experiment folders
+/PID2Graph/
+/PID2Graph*.zip
+/VGG16_final_results.zip
+/TAKWEEN_Line_Complete.tar.gz
+/Line_EDA/
+/Line_Data/
+/Line_OpenCV/
+/Line_CNN_results/
+/output/
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+*.part

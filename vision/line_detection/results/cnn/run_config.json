@@ -1,0 +1,10 @@
+{
+  "manifest_hash": "6747dab783a5bedeb761913163a507d33237184a5b19f0a38cb2f0d18aa936e8",
+  "gold_hash": null,
+  "epochs": 25,
+  "patience": 4,
+  "seed": 42,
+  "extra_experiments": true,
+  "sampling_version": 1,
+  "sampling_hash": "66a8b10828038c16c649ba9267d434f350441713fcd7b002cb96ca6d1d3eb35e"
+}

@@ -1,0 +1,8 @@
+{
+  "solid_recall": 0.9884514220294541,
+  "non_solid_recall": 0.9934105463520075,
+  "solid_support": 1218505,
+  "non_solid_support": 123986,
+  "ambiguous_support": 1589,
+  "style_coverage": 0.9988177787036486
+}

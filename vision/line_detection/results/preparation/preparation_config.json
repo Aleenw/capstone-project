@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "size": 256,
+  "ink_margin": 75,
+  "background_margin": 25,
+  "corridor_width": 7,
+  "solid_support": 0.75,
+  "non_solid_support": 0.35,
+  "train_random": 12,
+  "train_per_style": 12,
+  "eval_random": 32,
+  "style_mask_version": 1
+}

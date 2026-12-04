@@ -1,0 +1,9 @@
+# Suggested environment; use the original SageMaker kernel for exact reproduction.
+tensorflow>=2.16
+numpy
+pandas
+matplotlib
+Pillow
+opencv-python-headless
+ipython
+jupyterlab

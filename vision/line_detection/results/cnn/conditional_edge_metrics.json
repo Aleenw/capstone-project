@@ -1,0 +1,16 @@
+{
+  "co_visible_edge_precision": 0.9371534195933456,
+  "co_visible_edge_recall": 0.33487450462351387,
+  "co_visible_edge_f1": 0.49343065693430654,
+  "co_visible_reference_edges": 1514,
+  "eligible_reference_edges": 29708,
+  "reference_edge_coverage": 0.05096270364884879,
+  "candidate_pairs": 10184,
+  "tp": 507,
+  "fp": 34,
+  "fn": 1007,
+  "solid_recall": 0.3273213092852371,
+  "solid_support": 1497,
+  "non-solid_recall": 1.0,
+  "non-solid_support": 17
+}

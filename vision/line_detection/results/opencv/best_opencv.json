@@ -1,0 +1,10 @@
+{
+  "name": "morphology_24",
+  "method": "morphology",
+  "threshold": 180,
+  "length": 24,
+  "selection_metric": "weak_iou",
+  "selection_score": 0.6179563231583983,
+  "manifest_hash": "6747dab783a5bedeb761913163a507d33237184a5b19f0a38cb2f0d18aa936e8",
+  "gold_hash": null
+}

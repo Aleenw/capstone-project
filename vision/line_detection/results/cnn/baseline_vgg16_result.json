@@ -1,0 +1,32 @@
+{
+  "name": "baseline_vgg16",
+  "config": {
+    "filters": 32,
+    "lr": 0.0001,
+    "batch_size": 8,
+    "dropout": 0.0,
+    "l2": 0.0,
+    "batch_norm": false,
+    "schedule": false,
+    "augment": false,
+    "sampling": "uniform",
+    "dice_weight": 1.0,
+    "fine_tune_from": null,
+    "architecture": "VGG16_shallow"
+  },
+  "best_epoch": 1,
+  "epochs_run": 5,
+  "training_seconds": 161.47225069999695,
+  "train_iou_at_best": 0.000560089388003338,
+  "weak_iou": 5.483315055616481e-06,
+  "weak_dice": 1.0966569978074693e-05,
+  "weak_precision": 0.21875,
+  "weak_recall": 5.483422438947966e-06,
+  "weak_accuracy": 0.9921209302986985,
+  "weak_solid_recall": 6.082032719598308e-06,
+  "weak_non_solid_recall": 0.0,
+  "weak_solid_support": 1150931.0,
+  "weak_non_solid_support": 124607.0,
+  "weak_ambiguous_support": 1037.0,
+  "weak_style_coverage": 0.999187670132973
+}

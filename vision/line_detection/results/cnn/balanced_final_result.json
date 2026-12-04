@@ -1,0 +1,32 @@
+{
+  "name": "balanced_final",
+  "config": {
+    "filters": 16,
+    "lr": 0.0001,
+    "batch_size": 8,
+    "dropout": 0.0,
+    "l2": 0.0,
+    "batch_norm": false,
+    "schedule": false,
+    "augment": true,
+    "sampling": "1_to_1",
+    "dice_weight": 1.0,
+    "fine_tune_from": null,
+    "architecture": "ResNet50_UNet"
+  },
+  "best_epoch": 15,
+  "epochs_run": 19,
+  "training_seconds": 539.1695816516876,
+  "train_iou_at_best": 0.9618043292454893,
+  "weak_iou": 0.9611200910328921,
+  "weak_dice": 0.9801746414485865,
+  "weak_precision": 0.978478666799895,
+  "weak_recall": 0.9818765054932143,
+  "weak_accuracy": 0.9996870512142833,
+  "weak_solid_recall": 0.9815844737868734,
+  "weak_non_solid_recall": 0.9844631521503607,
+  "weak_solid_support": 1150931.0,
+  "weak_non_solid_support": 124607.0,
+  "weak_ambiguous_support": 1037.0,
+  "weak_style_coverage": 0.999187670132973
+}

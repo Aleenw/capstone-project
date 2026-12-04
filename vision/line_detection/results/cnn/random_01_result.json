@@ -1,0 +1,32 @@
+{
+  "name": "random_01",
+  "config": {
+    "filters": 16,
+    "lr": 0.001,
+    "batch_size": 4,
+    "dropout": 0.0,
+    "l2": 0.0,
+    "batch_norm": false,
+    "schedule": false,
+    "augment": false,
+    "sampling": "uniform",
+    "dice_weight": 1.0,
+    "fine_tune_from": null,
+    "architecture": "ResNet50_UNet"
+  },
+  "best_epoch": 1,
+  "epochs_run": 5,
+  "training_seconds": 174.14287161827087,
+  "train_iou_at_best": 6.698181002504808e-05,
+  "weak_iou": 0.0,
+  "weak_dice": 0.0,
+  "weak_precision": 0.0,
+  "weak_recall": 0.0,
+  "weak_accuracy": 0.9921210413938202,
+  "weak_solid_recall": 0.0,
+  "weak_non_solid_recall": 0.0,
+  "weak_solid_support": 1150931.0,
+  "weak_non_solid_support": 124607.0,
+  "weak_ambiguous_support": 1037.0,
+  "weak_style_coverage": 0.999187670132973
+}

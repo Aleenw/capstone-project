@@ -1,0 +1,32 @@
+{
+  "name": "baseline_resnet50_unet",
+  "config": {
+    "filters": 16,
+    "lr": 0.0001,
+    "batch_size": 8,
+    "dropout": 0.0,
+    "l2": 0.0,
+    "batch_norm": false,
+    "schedule": false,
+    "augment": false,
+    "sampling": "uniform",
+    "dice_weight": 1.0,
+    "fine_tune_from": null,
+    "architecture": "ResNet50_UNet"
+  },
+  "best_epoch": 23,
+  "epochs_run": 25,
+  "training_seconds": 710.9122734069824,
+  "train_iou_at_best": 0.9545166345082989,
+  "weak_iou": 0.9499890868745415,
+  "weak_dice": 0.9743532343529079,
+  "weak_precision": 0.9668813282949943,
+  "weak_recall": 0.9819415232164189,
+  "weak_accuracy": 0.9995927129401548,
+  "weak_solid_recall": 0.9821388076261739,
+  "weak_non_solid_recall": 0.9803542337107867,
+  "weak_solid_support": 1150931.0,
+  "weak_non_solid_support": 124607.0,
+  "weak_ambiguous_support": 1037.0,
+  "weak_style_coverage": 0.999187670132973
+}
