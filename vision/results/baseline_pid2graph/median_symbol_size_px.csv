@@ -1,0 +1,8 @@
+class,Synthetic train,Dataset PID train,OPEN100 tiles,OPEN100 pages
+valve,40.0,67.9,48.8,20.8
+pump,96.4,,142.1,52.7
+tank,167.1,,359.0,178.8
+instrumentation,,109.5,103.5,42.3
+general,127.8,56.9,30.2,11.6
+arrow,66.8,52.6,30.9,12.2
+inlet/outlet,,,223.6,93.0

@@ -1,0 +1,12 @@
+label,Synthetic train,Dataset PID train,Synthetic val,Dataset PID val,OPEN100 tiles,OPEN100 pages,kept
+general,15532,40999,1766,4649,3704,234,True
+crossing,67474,117229,7575,13035,10721,734,False
+valve,2466,69685,239,7429,4036,257,True
+tank,2921,0,283,0,882,35,True
+connector,37090,261758,4146,28469,35053,2408,False
+border_node,29563,70605,3249,7902,5552,0,False
+arrow,205,4024,27,465,6389,451,True
+pump,1645,0,223,0,307,16,True
+instrumentation,0,30862,0,3315,5593,350,True
+inlet/outlet,0,0,0,0,1251,96,True
+background,0,0,0,0,0,48,False

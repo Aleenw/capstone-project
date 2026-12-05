@@ -1,0 +1,115 @@
+{
+ "model_name": "YOLO26m PID2Graph baseline",
+ "status": "frozen baseline - do not modify or replace",
+ "kaggle_training_notebook": "https://www.kaggle.com/code/fatimsss1111/notebook817e81b456 (version 2, 'YOLO26m PID2Graph v3 run2')",
+ "kaggle_analysis_notebook": "https://www.kaggle.com/code/fatimsss1111/notebookacd11dc6c7 (version 4, CPU)",
+ "environment": {
+  "ultralytics": "8.4.226",
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4 (single device=0)",
+  "python": "3.13"
+ },
+ "data": {
+  "source": "Kaggle dataset saraalsalmi/pid2graph-patched (PID2Graph, Stuermer et al., Zenodo 10.5281/zenodo.14803338, CC BY-SA 4.0; Dataset PID images from Digitize-PID, research use only)",
+  "train_subsets": [
+   "PID2Graph Synthetic",
+   "Dataset PID"
+  ],
+  "test_subset": "PID2Graph OPEN100 (fixed benchmark, never used for training/validation)",
+  "split": "by diagram; val = random.Random(f'{seed}:{subset}').sample(diagrams, round(0.10*n)); same as Structure U-Net notebook",
+  "diagrams": {
+   "Synthetic": {
+    "train": 225,
+    "val": 25
+   },
+   "Dataset PID": {
+    "train": 450,
+    "val": 50
+   },
+   "OPEN100": {
+    "test": 12
+   }
+  },
+  "max_tiles_per_diagram": 25,
+  "images": {
+   "train": 16875,
+   "val": 1875,
+   "test": 1629
+  },
+  "boxes": {
+   "train": 168338,
+   "val": 18439,
+   "test": 22162
+  },
+  "tile_size_px": 2000,
+  "classes": [
+   "valve",
+   "pump",
+   "tank",
+   "instrumentation",
+   "general",
+   "arrow",
+   "inlet/outlet"
+  ],
+  "excluded_raw_labels": [
+   "connector",
+   "crossing",
+   "border_node",
+   "background"
+  ],
+  "box_filter": "clip to image, drop boxes < 2 px"
+ },
+ "data_yaml": "path: /kaggle/working/yolo_ds\ntrain: train/images\nval: val/images\ntest: test/images\nnc: 7\nnames: ['valve', 'pump', 'tank', 'instrumentation', 'general', 'arrow', 'inlet/outlet']",
+ "train_args": {
+  "model": "yolo26m.pt (COCO-pretrained)",
+  "epochs": 100,
+  "time_hours": 8.0,
+  "patience": 20,
+  "imgsz": 1024,
+  "batch": 8,
+  "device": 0,
+  "seed": 42,
+  "deterministic": true,
+  "cos_lr": true,
+  "close_mosaic": 10,
+  "fliplr": 0.5,
+  "flipud": 0.5,
+  "hsv_h": 0.0,
+  "hsv_s": 0.0,
+  "hsv_v": 0.2,
+  "optimizer": "auto (Ultralytics default; lr0 is then chosen automatically and the lr0 argument is ignored)",
+  "other": "Ultralytics defaults"
+ },
+ "training_outcome": {
+  "epochs_run": 21,
+  "stopped_by": "time cap (8 h)",
+  "best_epoch": 21,
+  "fitness": "0.1*mAP50 + 0.9*mAP50-95 on VALID"
+ },
+ "results": {
+  "VALID_tiles_synthetic_like": {
+   "mAP50": 0.9929,
+   "mAP50-95": 0.971,
+   "P": 0.9969,
+   "R": 0.9877
+  },
+  "OPEN100_tiles": {
+   "mAP50": 0.4427,
+   "mAP50-95": 0.2727,
+   "P": 0.4908,
+   "R": 0.439
+  },
+  "OPEN100_full_pages_old_slicing_2000px_INVALID": {
+   "mAP50": 0.2195,
+   "mAP50-95": 0.1352
+  },
+  "OPEN100_full_pages_window_809px_GT_DERIVED": {
+   "mAP50": 0.4238,
+   "mAP50-95": 0.2717,
+   "P@0.25": 0.3944,
+   "R@0.25": 0.4616,
+   "caveat": "window size was derived from OPEN100 ground-truth symbol sizes; NOT a valid deployable setting; reported for reference only"
+  }
+ },
+ "methodological_note": "OPEN100 aggregate and per-class results were seen before any improvement decision and influenced which classes were targeted. OPEN100 is therefore not fully independent of development decisions."
+}
