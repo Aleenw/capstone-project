@@ -1,68 +1,101 @@
-# Structure U-Net: lines, connection points, symbol regions
+# Structure U-Net
 
-A multi-head U-Net with a resnet34 encoder that reads the structure of a P&ID tile.
+A U-Net (resnet34 encoder) that reads the structure of a P&ID. It has three outputs:
+- **lines**: solid (pipe) and non-solid (signal);
+- **points**: connector (where a line attaches to a symbol) and crossing (a line junction: corner, T or +);
+- **symbols**: where symbols are (their type comes from YOLO).
 
-It has three heads:
-- **lines**: background, solid (process pipe) and non-solid (signal line);
-- **points**: connection points (connector and crossing) as a heatmap;
-- **symbols**: symbol regions (where a symbol is, not its type, which comes from YOLO).
+These outputs are the input for building the graph.
 
-Its output is the skeleton of the plant graph. The pipes become edges, and the points tell real junctions apart from lines that only cross.
+## Folder layout
+```
+experiments/
+├── exp1_v1/   unet_v1.ipynb + results/
+├── exp2_v2/   unet_v2.ipynb + results/   (results/sheets/ = JSON for the Graph Builder)
+└── exp3_v3/   unet_v3.ipynb + results/   (real-data fine-tune, 4-fold cross-validation)
+demo/
+└── test_unet.py                          (run a model on one drawing and save pictures)
+```
+Weights, in `vision/weights/`:
+- v1: `structure_unet_best.pt`
+- v2: `structure_unet_v2_best.pt`
+- v3: `structure_unet_v3_all12.pt`, fine-tuned on all 12 OPEN100 drawings (for use, not for scoring)
 
 ## Data
-- Dataset: [PID2Graph](https://zenodo.org/records/14803338) (CC BY-SA 4.0), the patched tiles.
-- Training subsets: PID2Graph Synthetic (225 diagrams) and Dataset PID (450 diagrams). At most 25 tiles per diagram.
-- Validation: 10% of the diagrams of each training subset.
-- Test: PID2Graph OPEN100, 12 real P&IDs and 1,629 tiles. It is never used for training or for model selection.
-- Splits are made by diagram, not by tile, so there is no leakage (see `results/splits.json`).
+- [PID2Graph](https://zenodo.org/records/14803338) (CC BY-SA 4.0).
+- Train / val: Synthetic (225 / 25 diagrams) and Dataset PID (450 / 50 diagrams).
+- Test: OPEN100, 12 real drawings. v1 and v2 never train on them. v3 fine-tunes on them with cross-validation by drawing,
+  so each drawing is still scored by a model that never saw it.
+- The split is by diagram, and all experiments use the same `splits.json`.
 
-## Results on PID2Graph OPEN100 (real drawings, unseen)
-
-| Method | Line tol-F1 (3 px) | Precision | Recall | Point F1 (5 px) | Symbol box recall |
+## Results on OPEN100
+| Method | Line F1 | Point F1 | Connector F1 | Crossing F1 | Symbol recall |
 |---|---|---|---|---|---|
-| **U-Net** | **0.830** | **0.759** | 0.915 | 0.551 | 0.808 |
-| Hough baseline (Otsu + morphology + HoughLinesP) | 0.676 | 0.523 | 0.956 | – | – |
+| Hough baseline | 0.676 | – | – | – | – |
+| v1 | 0.830 | 0.551 | – | – | 0.808 |
+| v2 | 0.827 | 0.652 | 0.669 | 0.502 | 0.889 |
+| **v3** | **0.945** | **0.819** | **0.820** | **0.776** | **0.973** |
 
-The U-Net is **+15.4 points** of line F1 and **+23.6 points** of precision above the classical baseline.
+Line F1 uses a 3 px tolerance and point F1 a 5 px tolerance. v3 numbers come from the 4 folds: every drawing is scored
+by the fold model that did not see it.
 
-Symbol box recall by class:
+## What changed in v2
+- The points output is split into two classes, connector (line-to-symbol) and crossing (line junction).
+- Scan-like augmentation narrows the gap between synthetic and real drawings.
+- The model is selected on lines and points together, and the point thresholds are tuned on validation.
+- v2 exports the 12 full sheets for the Graph Builder.
 
-| Class | GT boxes | Box recall |
+## What changed in v3
+- Starts from the v2 weights and fine-tunes on real OPEN100 drawings with **4-fold cross-validation by drawing**:
+  9 drawings for fine-tuning and 3 for testing in each fold.
+- Half of the training crops replay the synthetic data so the model does not forget it. Tiles with tanks or inlet/outlet
+  are sampled twice as often.
+- Nothing is tuned on OPEN100: 10 epochs, fixed in advance, and the point thresholds from v2.
+- v3 is better than v2 on all 12 drawings for every metric (paired Wilcoxon test, p = 0.0005).
+
+| Symbol | v2 recall | v3 recall |
 |---|---|---|
-| valve | 4,036 | 0.983 |
-| pump | 307 | 0.977 |
-| instrumentation | 5,593 | 0.976 |
-| general | 3,704 | 0.819 |
-| arrow | 6,389 | 0.721 |
-| inlet/outlet | 1,251 | 0.289 |
-| tank | 882 | 0.198 |
+| tank | 0.226 | 0.891 |
+| inlet/outlet | 0.219 | 0.995 |
+| general | 0.867 | 0.930 |
+| arrow | 0.962 | 0.975 |
+| pump | 0.987 | 0.977 |
+| valve, instrumentation | ≥ 0.99 | ≥ 0.99 |
 
-`results/overlays/` shows the ground truth (left) next to the U-Net output (right). `results/curves.png` shows the training curves.
+## Limitations
+- The 12 OPEN100 drawings are likely from one plant. v3 shows that the model generalizes to new drawings from that
+  source, not to other plants.
+- Drawings 1 and 6 are the weakest for v3 (line F1 0.82 and 0.83, crossing F1 0.61 and 0.63).
+- v2 (synthetic only) has crossing F1 0.50: in Synthetic 93% of crossings are corners (2 lines), while in OPEN100
+  42% are T-junctions (3 lines). Real drawings close most of this gap.
 
-## Training
-- Hyperparameter search on validation only: 6 short trials over the encoder (resnet34, efficientnet-b3) and the learning rate (1e-4, 3e-4, 1e-3). The best was **resnet34 with lr = 1e-3**.
-- Full run on a Kaggle T4:
-  - 512 px content-aware crops, 10k crops per epoch;
-  - AdamW, warmup then a cosine schedule, AMP;
-  - early stopping on validation line F1. It stopped after 44 epochs, about 4.5 h, and the best epoch was 37.
-- Loss:
-  - lines: Dice + class-weighted cross-entropy;
-  - points: CenterNet focal loss;
-  - symbols: Dice + BCE.
+## Demo
+Needs `torch`, `opencv-python`, `matplotlib` and `segmentation-models-pytorch==0.6.0`, plus `PID2Graph.zip` in Downloads
+(or pass `--zip`).
+```
+cd vision/structure_unet/demo
+python test_unet.py --drawing 5 --model v2
+python test_unet.py --drawing 5 --model v3
+python test_unet.py --image my_drawing.png
+```
+Pictures go to `demo/test_output/<drawing>_<model>/`, with `summary.json` (scores) and `points.json` (points in image
+pixels). On full sheets the frame and title block are blanked first, and text found by OCR is removed from the symbol
+output. v3 has seen every OPEN100 drawing, so its demo scores on them are not test results.
 
-## Known limitations
-- **Tanks (0.20) and inlet/outlet (0.29)** have low box recall. Their boxes are large and include the legs, and the model covers only the vessel body. Tank legs are sometimes predicted as pipes.
-- **Point F1 (0.55)** is the weakest head on the real drawings. On the validation data it is 0.99, so this is mostly the gap between synthetic and real drawings.
-- The OPEN100 ground truth marks some text leader lines as pipes. The model correctly does not draw them as pipes, which slightly lowers its measured score.
-- The validation "symbol recall" printed during training (about 0.27) is wrong because of a metric bug. It counts symbols lying completely outside the crop as misses. The bug does not affect model selection, which uses line F1. The test number above is computed on full tiles and is correct.
+`demo/results/` keeps one example, drawing 5 with v2 and v3 (`drawing5_compare_v2_v3.jpg`, top v2, bottom v3):
 
-## How to run
-1. On Kaggle, import `notebooks/unet_kaggle.ipynb`.
-2. Add the `pid2graph-patched` dataset as input.
-3. Set GPU T4 and turn Internet on.
-4. In the first cell, set `MODE`:
-   - `"smoke"`: a quick end-to-end check, run with Run All;
-   - `"search"`: the 6-trial hyperparameter search, run as Save & Run All (Commit);
-   - `"train"`: the full training, run as Save & Run All (Commit). The search result is already set: `encoder="resnet34", lr=1e-3`.
+| Drawing 5 | v2 | v3 (saw this drawing) |
+|---|---|---|
+| Line F1 | 0.87 | 0.98 |
+| Connector F1 | 0.71 | 0.90 |
+| Crossing F1 | 0.55 | 0.86 |
+| Inlet/outlet found | 0 / 12 | 11 / 12 |
 
-The trained weights are in `vision/weights/structure_unet_best.pt` (93 MiB, PyTorch checkpoint with `model` state dict and `cfg`). Load them with `UNet3Heads(ckpt["cfg"]["encoder"], weights=None)` from the notebook, then `load_state_dict(ckpt["model"])`.
+The fair v3 score for drawing 5, from the fold model that did not see it, is line F1 0.94, connector F1 0.86 and
+crossing F1 0.75 (`experiments/exp3_v3/results/results_per_drawing.csv`).
+
+## How to run (Kaggle)
+1. Import the notebook and add the `pid2graph-patched` dataset.
+2. Turn on GPU T4 and Internet.
+3. Set `MODE` to `"smoke"` for a quick check or `"train"` for the full run.
+4. v3 also needs a private dataset with the v2 weights (`unet_v2_best.pt`).
