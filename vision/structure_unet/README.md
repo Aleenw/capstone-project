@@ -2,7 +2,7 @@
 
 A U-Net (resnet34 encoder) that reads the structure of a P&ID. It has three outputs:
 - **lines**: solid (pipe) and non-solid (signal);
-- **points**: connector (lines join) and crossing (lines cross without joining);
+- **points**: connector (where a line attaches to a symbol) and crossing (a line junction: corner, T or +);
 - **symbols**: where symbols are (their type comes from YOLO).
 
 These outputs are the input for building the graph.
@@ -31,13 +31,13 @@ Weights: v1 is in `vision/weights/structure_unet_best.pt` and v2 in `vision/weig
 Line F1 uses a 3 px tolerance and point F1 a 5 px tolerance.
 
 ## What changed in v2
-- The points output is split into connector and crossing, so lines that only cross no longer become false connections.
+- The points output is split into two classes, connector (line-to-symbol) and crossing (line junction).
 - Scan-like augmentation narrows the gap between synthetic and real drawings.
 - The model is selected on lines and points together, and the point thresholds are tuned on validation.
 - v2 exports the 12 full sheets for the Graph Builder.
 
 ## Limitations
-- **Crossing F1 is 0.50.** Validation is 0.99, so the gap is between synthetic and real drawings.
+- **Crossing F1 is 0.50.** Validation is 0.99, so the gap is between synthetic and real drawings. Crossings differ across subsets: in Synthetic 93% are corners (2 lines), while in OPEN100 42% are T-junctions (3 lines).
 - **Tank (0.23) and inlet/outlet (0.22)** have low recall. Inlet/outlet does not appear in the training data at all.
 
 ## How to run (Kaggle)
