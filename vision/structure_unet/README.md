@@ -13,7 +13,7 @@ experiments/
 ├── exp1_v1/   unet_v1.ipynb + results/
 └── exp2_v2/   unet_v2.ipynb + results/   (results/sheets/ = JSON for the Graph Builder)
 ```
-Weights: v1 is in `vision/weights/structure_unet_best.pt`; v2 is shared separately (94 MB).
+Weights: v1 is in `vision/weights/structure_unet_best.pt` and v2 in `vision/weights/structure_unet_v2_best.pt`.
 
 ## Data
 - [PID2Graph](https://zenodo.org/records/14803338) (CC BY-SA 4.0).
