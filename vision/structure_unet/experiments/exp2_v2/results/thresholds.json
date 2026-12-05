@@ -1,0 +1,7 @@
+{
+ "point_thresholds": {
+  "connector": 0.5,
+  "crossing": 0.6
+ },
+ "symbol_thr": 0.5
+}
