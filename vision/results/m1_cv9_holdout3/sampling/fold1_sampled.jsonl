@@ -1,0 +1,11 @@
+{"epoch": 0, "Dataset PID": 599, "real (weak class)": 1161, "PID2Graph Synthetic": 596, "real": 44}
+{"epoch": 1, "real (weak class)": 1133, "PID2Graph Synthetic": 595, "Dataset PID": 631, "real": 41}
+{"epoch": 2, "real (weak class)": 1160, "PID2Graph Synthetic": 620, "Dataset PID": 577, "real": 43}
+{"epoch": 3, "real (weak class)": 1145, "PID2Graph Synthetic": 617, "Dataset PID": 602, "real": 36}
+{"epoch": 4, "real (weak class)": 1144, "Dataset PID": 580, "PID2Graph Synthetic": 632, "real": 44}
+{"epoch": 5, "Dataset PID": 569, "PID2Graph Synthetic": 620, "real (weak class)": 1180, "real": 31}
+{"epoch": 6, "Dataset PID": 618, "real (weak class)": 1160, "PID2Graph Synthetic": 575, "real": 47}
+{"epoch": 7, "real (weak class)": 1152, "PID2Graph Synthetic": 607, "Dataset PID": 589, "real": 52}
+{"epoch": 8, "real (weak class)": 1179, "Dataset PID": 617, "PID2Graph Synthetic": 575, "real": 29}
+{"epoch": 9, "real (weak class)": 1139, "Dataset PID": 639, "PID2Graph Synthetic": 580, "real": 42}
+{"epoch": 10, "PID2Graph Synthetic": 603, "real (weak class)": 1149, "Dataset PID": 613, "real": 35}

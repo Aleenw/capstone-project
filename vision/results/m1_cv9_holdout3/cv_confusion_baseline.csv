@@ -1,0 +1,9 @@
+,true valve,true pump,true tank,true instrumentation,true general,true arrow,true inlet/outlet,true background
+pred valve,2803,0,0,7,116,4,0,411
+pred pump,0,0,0,63,0,0,0,13
+pred tank,0,38,33,10,5,0,6,257
+pred instrumentation,28,116,4,3929,28,0,46,331
+pred general,151,105,4,9,1540,4,101,1279
+pred arrow,11,0,0,0,0,3391,1,604
+pred inlet/outlet,0,0,0,0,0,0,0,0
+pred background,141,9,631,301,973,1497,806,0

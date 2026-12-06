@@ -1,0 +1,156 @@
+{
+ "_cfg_sha": "edd86e826bdd15d8",
+ "leakage_check": {
+  "done": true,
+  "minutes_total": 29.9,
+  "held_out_images": 406,
+  "held_out_near_blank_skipped_for_dhash": 31,
+  "development_images_compared": 18310,
+  "per_set": {
+   "synthetic replay": 16875,
+   "synthetic val": 200,
+   "development OPEN100 tiles": 1226,
+   "development OPEN100 pages": 9
+  },
+  "sha256_matches": 0,
+  "dhash_matches": 7321,
+  "held_out_images_with_any_match": 136,
+  "reused_from": "/kaggle/input/notebooks/fatimsss1111/notebook4852dd41d7/m1v3"
+ },
+ "leakage_verify": {
+  "done": true,
+  "minutes_total": 3.6,
+  "pairs_checked": 7321,
+  "held_out_images_checked": 136,
+  "verdicts": {
+   "different": 7043,
+   "near-blank": 263,
+   "ambiguous": 15
+  },
+  "max_f1": 0.7430318139938216,
+  "review_images_saved": 200
+ },
+ "baseline_dev": {
+  "done": true,
+  "minutes_total": 34.1,
+  "reused_from": "/kaggle/input/notebooks/fatimsss1111/notebook4852dd41d7/m1v3"
+ },
+ "fold0": {
+  "done": true,
+  "minutes_total": 38.7,
+  "train": [
+   "0",
+   "1",
+   "2",
+   "5",
+   "6",
+   "11"
+  ],
+  "validation": [
+   "4",
+   "7",
+   "9"
+  ],
+  "hard_classes": [
+   "general",
+   "inlet/outlet",
+   "pump",
+   "tank"
+  ],
+  "lr_max": 0.0002,
+  "actual_real_share_sampled": 0.498,
+  "real_tiles": 809,
+  "real_tiles_with_weak_class": 765,
+  "per_epoch_real": 1200,
+  "per_epoch_real_weak": 1166,
+  "per_epoch_PID2Graph Synthetic": 600,
+  "per_epoch_Dataset PID": 600
+ },
+ "fold1": {
+  "done": true,
+  "minutes_total": 71.7,
+  "train": [
+   "1",
+   "2",
+   "4",
+   "7",
+   "9",
+   "11"
+  ],
+  "validation": [
+   "0",
+   "5",
+   "6"
+  ],
+  "hard_classes": [
+   "general",
+   "inlet/outlet",
+   "pump",
+   "tank"
+  ],
+  "lr_max": 0.0002,
+  "actual_real_share_sampled": 0.498,
+  "real_tiles": 808,
+  "real_tiles_with_weak_class": 753,
+  "per_epoch_real": 1200,
+  "per_epoch_real_weak": 1158,
+  "per_epoch_PID2Graph Synthetic": 600,
+  "per_epoch_Dataset PID": 600
+ },
+ "fold2": {
+  "done": true,
+  "minutes_total": 104.7,
+  "train": [
+   "0",
+   "4",
+   "5",
+   "6",
+   "7",
+   "9"
+  ],
+  "validation": [
+   "1",
+   "2",
+   "11"
+  ],
+  "hard_classes": [
+   "general",
+   "inlet/outlet",
+   "pump",
+   "tank"
+  ],
+  "lr_max": 0.0002,
+  "actual_real_share_sampled": 0.498,
+  "real_tiles": 835,
+  "real_tiles_with_weak_class": 766,
+  "per_epoch_real": 1200,
+  "per_epoch_real_weak": 1148,
+  "per_epoch_PID2Graph Synthetic": 600,
+  "per_epoch_Dataset PID": 600
+ },
+ "final_all9": {
+  "done": true,
+  "minutes_total": 137.1,
+  "sha256": "0560f9d52620354659aaca0d32a86d361260dc952387aeb6b58878eed3a5309d",
+  "hard_classes": [
+   "general",
+   "inlet/outlet",
+   "pump",
+   "tank"
+  ],
+  "lr_max": 0.0002,
+  "actual_real_share_sampled": 0.498,
+  "real_tiles": 1226,
+  "real_tiles_with_weak_class": 1142,
+  "per_epoch_real": 1200,
+  "per_epoch_real_weak": 1157,
+  "per_epoch_PID2Graph Synthetic": 600,
+  "per_epoch_Dataset PID": 600
+ },
+ "final_test": {
+  "done": true,
+  "minutes_total": 138.7,
+  "tiles": 403,
+  "final_sha256": "0560f9d52620354659aaca0d32a86d361260dc952387aeb6b58878eed3a5309d"
+ }
+}

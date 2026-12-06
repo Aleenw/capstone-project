@@ -1,0 +1,19 @@
+{
+ "baseline_weights": "/kaggle/input/notebooks/fatimsss1111/notebook817e81b456/pid_yolo26m_pid2graph_best.pt",
+ "baseline_sha256": "a2439f86c7f31b7cfe8263d9f85137c3705c8d9d73798a61356f46e95c5ae27b",
+ "baseline_train_val_subsets": [
+  "Dataset PID",
+  "PID2Graph Synthetic"
+ ],
+ "OPEN100_role_in_baseline": [
+  "test"
+ ],
+ "prior_exposure_note": "Baseline weights never trained or validated on OPEN100. Aggregate baseline results on all 12 OPEN100 drawings (including the held-out ones) were seen before this notebook and influenced which classes were targeted. The final test is independent of training and of this notebook's settings, not of earlier decisions.",
+ "checkpoint_train_args": {
+  "data": "/kaggle/working/yolo_ds/data.yaml",
+  "epochs": "21",
+  "imgsz": "1024",
+  "optimizer": "MuSGD",
+  "seed": "42"
+ }
+}
