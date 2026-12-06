@@ -1,0 +1,5 @@
+{
+ "close_mosaic=0 never closes mosaic": true,
+ "mosaic partners come from the loaded-image buffer": true,
+ "explicit optimizer keeps lr0 (auto replaces it)": true
+}
