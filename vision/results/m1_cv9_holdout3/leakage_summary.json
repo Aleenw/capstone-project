@@ -1,0 +1,14 @@
+{
+ "held_out_images": 406,
+ "held_out_near_blank_skipped_for_dhash": 31,
+ "development_images_compared": 18310,
+ "per_set": {
+  "synthetic replay": 16875,
+  "synthetic val": 200,
+  "development OPEN100 tiles": 1226,
+  "development OPEN100 pages": 9
+ },
+ "sha256_matches": 0,
+ "dhash_matches": 7321,
+ "held_out_images_with_any_match": 136
+}
