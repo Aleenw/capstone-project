@@ -1,0 +1,20 @@
+{
+ "pairs_checked": 7321,
+ "held_out_images_checked": 136,
+ "verdicts": {
+  "different": 7043,
+  "near-blank": 263,
+  "ambiguous": 15
+ },
+ "verdicts_by_set": {
+  "development OPEN100 tiles | ambiguous": 3,
+  "development OPEN100 tiles | different": 199,
+  "synthetic replay | ambiguous": 12,
+  "synthetic replay | different": 6773,
+  "synthetic replay | near-blank": 255,
+  "synthetic val | different": 71,
+  "synthetic val | near-blank": 8
+ },
+ "max_f1": 0.7430318139938216,
+ "review_images_saved": 200
+}
