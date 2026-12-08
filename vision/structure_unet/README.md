@@ -14,7 +14,8 @@ experiments/
 ├── exp2_v2/   unet_v2.ipynb + results/   (results/sheets/ = JSON for the Graph Builder)
 └── exp3_v3/   unet_v3.ipynb + results/   (real-data fine-tune, 4-fold cross-validation)
 demo/
-└── test_unet.py                          (run a model on one drawing and save pictures)
+├── test_unet.py                          (run a model on one drawing and save pictures)
+└── unet_vgg16.py                         (U-Net symbol regions + VGG16 types)
 ```
 Weights, in `vision/weights/`:
 - v1: `structure_unet_best.pt`
@@ -77,7 +78,15 @@ cd vision/structure_unet/demo
 python test_unet.py --drawing 5 --model v2
 python test_unet.py --drawing 5 --model v3
 python test_unet.py --image my_drawing.png
+python test_unet.py --subset synthetic --drawing 12 --tile 3 --model v3   # fair test: a validation diagram v3 never trained on
+python unet_vgg16.py --drawing 4 --unet v2                                # U-Net boxes + VGG16 types
 ```
+`--subset synthetic|pid` reads the other PID2Graph subsets (needs `--tile`). Their validation diagrams
+(`experiments/exp2_v2/results/splits.json`) were never used to train v3, so they are a fair test for it.
+
+`unet_vgg16.py` takes the symbol regions from the U-Net and classifies each one with Muhannad's VGG16
+(`VGG16/best_vgg16.keras`, from the `vgg16-model` branch; also needs `tensorflow`). VGG16 was trained on OPEN100
+drawings 1, 2, 5, 6, 7, 9, 10, 11, so drawing 4 with `--unet v2` is the only fair OPEN100 test of the two together.
 Pictures go to `demo/test_output/<drawing>_<model>/`, with `summary.json` (scores) and `points.json` (points in image
 pixels). On full sheets the frame and title block are blanked first, and text found by OCR is removed from the symbol
 output. v3 has seen every OPEN100 drawing, so its demo scores on them are not test results.
