@@ -1,0 +1,5 @@
+run,train drawings,validation drawings,weak classes (from training drawings),real_tiles,real_tiles_with_weak_class,per_epoch_real,per_epoch_real_weak,per_epoch_PID2Graph Synthetic,per_epoch_Dataset PID,images per epoch,epochs,iterations,estimated training minutes
+fold0,"0,1,2,5,6,11","4,7,9","general, inlet/outlet, pump, tank",809,765,1200,1166,600,600,2400,10,3000,32
+fold1,"1,2,4,7,9,11","0,5,6","general, inlet/outlet, pump, tank",808,753,1200,1158,600,600,2400,10,3000,32
+fold2,"0,4,5,6,7,9","1,2,11","general, inlet/outlet, pump, tank",835,766,1200,1148,600,600,2400,10,3000,32
+final_all9,"0,1,2,4,5,6,7,9,11",-,"general, inlet/outlet, pump, tank",1226,1142,1200,1157,600,600,2400,10,3000,32

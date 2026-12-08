@@ -1,0 +1,8 @@
+class,AP50,AP50-95
+valve,0.931,0.6538
+pump,0.002,0.0015
+tank,0.0167,0.011
+instrumentation,0.9401,0.7479
+general,0.5198,0.2942
+arrow,0.6891,0.2005
+inlet/outlet,0.0,0.0
