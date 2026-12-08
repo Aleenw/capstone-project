@@ -1,0 +1,6 @@
+path: /kaggle/working/yolo_ds
+train: train/images
+val: val/images
+test: test/images
+nc: 7
+names: ['valve', 'pump', 'tank', 'instrumentation', 'general', 'arrow', 'inlet/outlet']

@@ -1,0 +1,2 @@
+set,mAP50,mAP50-95,precision,recall
+TEST 2 - OPEN100 full pages (scale-corrected; window 809 px),0.4238,0.2717,0.3944,0.4616
