@@ -10,7 +10,10 @@ Examples
 (synthetic only). v3 has seen every OPEN100 drawing, so its scores on them are not a test result: the fair
 v2 vs v3 comparison is in experiments/exp3_v3/results.
 
-With --drawing the drawing comes from the PID2Graph zip (OPEN100), and its ground truth is used
+--subset reads another PID2Graph subset (use --tile with it). Validation diagrams of Synthetic and Dataset PID
+(experiments/exp2_v2/results/splits.json) were never used to train v3, so they are a fair test for it.
+
+With --drawing the drawing comes from the PID2Graph zip (OPEN100 by default), and its ground truth is used
 to score the result and draw what was found, missed and extra.
 """
 import argparse, json, math, time, zipfile
@@ -29,6 +32,7 @@ import matplotlib.pyplot as plt
 HERE = Path(__file__).resolve().parent
 WEIGHTS = HERE.parents[1] / "weights"
 MODELS = {"v2": WEIGHTS / "structure_unet_v2_best.pt", "v3": WEIGHTS / "structure_unet_v3_all12.pt"}
+SUBSETS = {"open100": ("PID2Graph OPEN100", 8), "synthetic": ("PID2Graph Synthetic", 6), "pid": ("Dataset PID", 5)}
 SHEET_SIZE = (7000, 4500)   # OPEN100 tiles were cut from sheets resized to this size: the model works at this scale
 WINDOW, OVERLAP = 512, 128
 POINT_THR = [0.5, 0.6]      # connector, crossing (tuned on synthetic validation in v2)
@@ -271,7 +275,8 @@ def save(img, path, title, circles=(), crosses=()):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--drawing", help="OPEN100 drawing number (0-11), read from the PID2Graph zip")
+    ap.add_argument("--drawing", help="drawing number, read from the PID2Graph zip")
+    ap.add_argument("--subset", choices=sorted(SUBSETS), default="open100")
     ap.add_argument("--tile", help="with --drawing: test one 1500 px tile instead of the whole drawing")
     ap.add_argument("--image", help="any P&ID image (no ground truth, no scores)")
     ap.add_argument("--zip", default=str(Path.home() / "Downloads" / "PID2Graph.zip"))
@@ -290,7 +295,7 @@ def main():
     weights = a.weights or MODELS[a.model]
     model = load_model(weights).to(device)
     print("model:", weights, "| device:", device)
-    if a.drawing and not a.weights and a.model == "v3":
+    if a.drawing and a.subset == "open100" and not a.weights and a.model == "v3":
         print("note: v3 was fine-tuned on this drawing, so these scores are not a test result")
 
     gt = None
@@ -299,11 +304,14 @@ def main():
         name = Path(a.image).stem
     else:
         z = zipfile.ZipFile(a.zip)
-        base = (f"PID2Graph/Patched/PID2Graph OPEN100/{a.drawing}/{a.tile}" if a.tile
-                else f"PID2Graph/Complete/PID2Graph OPEN100/{a.drawing}")
+        if a.subset != "open100" and not a.tile:
+            ap.error("--subset synthetic/pid needs --tile (full sheets are not at the model's scale)")
+        folder, line_px = SUBSETS[a.subset]
+        base = (f"PID2Graph/Patched/{folder}/{a.drawing}/{a.tile}" if a.tile
+                else f"PID2Graph/Complete/{folder}/{a.drawing}")
         gray0 = cv2.imdecode(np.frombuffer(z.read(base + ".png"), np.uint8), cv2.IMREAD_GRAYSCALE)
         gt = read_graphml(z.read(base + ".graphml"))
-        name = f"drawing{a.drawing}" + (f"_tile{a.tile}" if a.tile else "")
+        name = ("" if a.subset == "open100" else a.subset + "_") + f"drawing{a.drawing}" + (f"_tile{a.tile}" if a.tile else "")
 
     H0, W0 = gray0.shape
     if a.tile:
@@ -328,7 +336,7 @@ def main():
     pts = find_points(heats)
 
     ocr_items = None
-    if a.drawing and not a.tile and not a.no_text_filter and Path(a.ocr).exists():
+    if a.drawing and a.subset == "open100" and not a.tile and not a.no_text_filter and Path(a.ocr).exists():
         with zipfile.ZipFile(a.ocr) as zo:
             if f"sheets/{a.drawing}.json" in zo.namelist():
                 ocr_items = json.loads(zo.read(f"sheets/{a.drawing}.json"))
@@ -353,7 +361,7 @@ def main():
     summary = {"drawing": name, "lines_pixels": int((lines > 0).sum()), "connectors": sum(1 for p in pts if p[2] == 0),
                "crossings": sum(1 for p in pts if p[2] == 1), **cleanup}
     if gt is not None:
-        gt_mask, gt_pts, gt_boxes = ground_truth(*gt, sx, sy, gray.shape)
+        gt_mask, gt_pts, gt_boxes = ground_truth(*gt, sx, sy, gray.shape, line_px=SUBSETS[a.subset][1])
         res, marks, missed = score(lines, sym_mask, pts, gt_mask, gt_pts, gt_boxes)
         colors = {"found": None, "wrong type": "gold", "extra": "magenta"}
         circ = [(x, y, colors[k] or ("blue" if c == 0 else "red")) for x, y, c, k in marks]
