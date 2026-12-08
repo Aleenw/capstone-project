@@ -1,11 +1,12 @@
-# المرحلة 02: الرؤية الحاسوبية (CV) والـ OCR
+# Stage 02: Computer Vision (CV) and OCR
 
-## الخطوة الأولى: M1 كشف الرموز (Symbol Detection)
-- الأداة: YOLO
-- الداتا: Digitize-PID أو PID Symbols (تُنزَّل وتتحقق منها أول)
-- المخرج: صندوق + نوع لكل رمز (مضخة، صمام، خزان، أداة قياس)
+## Step 1: M1 symbol detection
+- Tool: YOLO
+- Output: a box and a type for each symbol (pump, valve, tank, instrument, ...)
+- Latest version: YOLO26m fine-tuned on real OPEN100 drawings, `weights/yolo_final_all9.pt`
+  (see `results/m1_cv9_holdout3/README.md`)
 
-## بعدها بالترتيب
-1. M2 كشف الخطوط (U-Net)
-2. M3 تمييز التقاطع عن الوصلة (CNN)
-3. M5 قراءة النصوص (PaddleOCR)
+## Next steps, in order
+1. M2 line detection: Structure U-Net (`structure_unet/`)
+2. M3 crossing vs. junction: the points output of the Structure U-Net (connector and crossing)
+3. M5 text reading: PaddleOCR (`../ocr/`)
