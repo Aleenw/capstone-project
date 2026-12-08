@@ -17,7 +17,7 @@ Fair test: VGG16 was trained on OPEN100 drawings 1, 2, 5, 6, 7, 9, 10, 11 and va
 Only drawing 4 is in its test set. U-Net v2 never saw OPEN100, while U-Net v3 saw all 12.
 So drawing 4 with --unet v2 is the only fair OPEN100 test of the two models together.
 """
-import argparse, json, os, time, zipfile
+import argparse, json, os, re, time, zipfile
 from pathlib import Path
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
@@ -63,7 +63,7 @@ def classify(vgg, rgb, boxes):
 def unet_boxes(sym_mask, sx, sy):
     """Connected symbol regions at model scale -> boxes in original image pixels."""
     mask = cv2.morphologyEx(sym_mask.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    n, _, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    _, _, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
     boxes = []
     for x, y, w, h, area in stats[1:]:
         if area >= MIN_AREA:
@@ -113,6 +113,16 @@ def draw(rgb, items, path):
     cv2.imwrite(str(path), img)
 
 
+def safe_out_dir(base, name):
+    """Output folder base/name, with name reduced to safe characters and kept inside base."""
+    root = Path(base).resolve()
+    out = (root / re.sub(r"[^A-Za-z0-9_.-]", "_", name).lstrip(".")).resolve()
+    if root not in out.parents:
+        raise ValueError(f"output folder escapes {root}: {out}")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--drawing", help="OPEN100 drawing number (0-11), read from the PID2Graph zip")
@@ -130,6 +140,8 @@ def main():
 
     if a.drawing:
         d = str(a.drawing)
+        if not d.isdigit():
+            ap.error("--drawing must be a number")
         if d in VGG_TRAIN_OPEN100 or d in VGG_VAL_OPEN100:
             print(f"note: VGG16 {'trained' if d in VGG_TRAIN_OPEN100 else 'was validated'} on drawing {d}, "
                   "so these scores are not a test result (only drawing 4 is in its test set)")
@@ -145,8 +157,7 @@ def main():
         rgb = cv2.cvtColor(cv2.imread(a.image, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
         gt = None
         name = f"unet_vgg16_{Path(a.image).stem}_{a.unet}"
-    out = Path(a.out) / name
-    out.mkdir(parents=True, exist_ok=True)
+    out = safe_out_dir(a.out, name)
 
     gray0 = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     H0, W0 = gray0.shape
@@ -212,13 +223,18 @@ def main():
     for k, v in summary.items():
         print(f"  {k}: {v}")
     draw(rgb, items, out / "boxes.png")
-    json.dump(summary, open(out / "summary.json", "w"), indent=1)
-    json.dump({"coords": "original image pixels",
-               "symbols": [{"box": [round(v, 1) for v in bx], "type": lab, "score": round(p, 3)} for bx, lab, p in kept]},
-              open(out / "symbols.json", "w"), indent=1)
     rnd = lambda r: {k: ([round(v, 1) for v in x] if k == "box" else round(x, 4) if isinstance(x, float) else x) for k, x in r.items()}
-    json.dump({"unet regions": [rnd(r) for r in regions], "ground truth": [rnd(r) for r in gt_rows] if gt else None},
-              open(out / "confidence.json", "w"), indent=1)
+    files = {
+        "summary.json": summary,
+        "symbols.json": {"coords": "original image pixels",
+                         "symbols": [{"box": [round(v, 1) for v in bx], "type": lab, "score": round(p, 3)}
+                                     for bx, lab, p in kept]},
+        "confidence.json": {"unet regions": [rnd(r) for r in regions],
+                            "ground truth": [rnd(r) for r in gt_rows] if gt else None},
+    }
+    for fname, data in files.items():
+        with open(out / fname, "w") as f:
+            json.dump(data, f, indent=1)
     print("saved", out)
 
 
